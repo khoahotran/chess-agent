@@ -1,0 +1,7 @@
+{
+  "name": "chess-agent-ui-test",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node ui.test.mjs" },
+  "devDependencies": { "playwright-core": "1.56" }
+}

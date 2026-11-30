@@ -1,0 +1,11 @@
+[package]
+name = "engine"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+pgn-reader = "0.29.1"
+rand = "0.10.3"
+rayon = "1.12.0"
+shakmaty = "0.30.2"
+zstd = "0.14.3"

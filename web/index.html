@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Agent</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/chessground.base.css" integrity="sha384-xC640aoNTmtjZ0u134MQFxX+je+vedHUFNkXCvU7TQRU6ZJgXpTl8bUDKaIDraBz">
+<link rel="stylesheet" href="vendor/chessground.brown.css" integrity="sha384-BOHDSPzSgAbblQj2oGFHTWz+sWwCOqcRGvWayvQbBFFk1HVv+9g3l8ZJuKUo/H13">
+<link rel="stylesheet" href="vendor/chessground.cburnett.css" integrity="sha384-t0l6ORC8cGo8/GMWCsKb4kVgvWzfwkDU8W9CXOh6Ai8dvgfMdhWl5UYMddaI835A">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "chessground": "./vendor/chessground.min.js",
+    "chess.js": "./vendor/chess.js"
+  },
+  "integrity": {
+    "./vendor/chessground.min.js": "sha384-b72Jxo2Osu6DZowhU2rp8NcNaS1K7+vwCkPDj0LkyHVC7l/2dPAhFfdEZ3kr9cE5",
+    "./vendor/chess.js": "sha384-A9KE46F70Ao1BUdhGSxgP0+9OhPjBrpf6gsBehqG12SbeKbFWnO7bwtNT68I4xKh"
+  }
+}
+</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol>
+  <symbol id="i-first" viewBox="0 0 24 24"><path d="M6 5v14M18 6l-7 6 7 6"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-last" viewBox="0 0 24 24"><path d="M18 5v14M6 6l7 6-7 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 7V4M9.5 12h.01M14.5 12h.01"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="brand">
+    <span class="logo cg-wrap" aria-hidden="true"><piece class="knight white"></piece></span>
+    <h1>Chess Agent</h1>
+  </div>
+  <div class="top-actions">
+    <button id="m-flip" class="btn icon mobile-only" type="button" aria-label="Lật bàn cờ" title="Lật bàn cờ (F)"><svg aria-hidden="true"><use href="#i-flip"/></svg></button>
+    <button id="sound" class="btn icon" type="button" aria-pressed="true" aria-label="Âm thanh" title="Âm thanh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="M16 9l6 6m0-6l-6 6"/></svg></button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="board-col" aria-label="Bàn cờ">
+    <div id="bar-top" class="player">
+      <span class="avatar" aria-hidden="true"><svg><use href="#i-bot"/></svg><b>B</b></span>
+      <span class="who"><span class="name"></span> <span class="badge"></span></span>
+      <span class="mat"><span class="caps cg-wrap" aria-hidden="true"></span><span class="adv"></span></span>
+      <span class="tag"></span>
+      <span class="think" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
+    <div class="board-wrap">
+      <div id="board"></div>
+      <div id="shade" hidden></div>
+      <div id="promo" class="cg-wrap" role="dialog" aria-label="Chọn quân phong cấp" hidden></div>
+    </div>
+    <div id="bar-bottom" class="player">
+      <span class="avatar" aria-hidden="true"><svg><use href="#i-bot"/></svg><b>B</b></span>
+      <span class="who"><span class="name"></span> <span class="badge"></span></span>
+      <span class="mat"><span class="caps cg-wrap" aria-hidden="true"></span><span class="adv"></span></span>
+      <span class="tag"></span>
+      <span class="think" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
+  </section>
+
+  <aside class="side" aria-label="Bảng điều khiển ván">
+    <div class="card">
+      <div class="status-box">
+        <div class="status-row"><p id="status" class="status" role="status"></p><button id="live" class="btn pill" type="button" hidden>Về vị trí hiện tại</button></div>
+        <p id="sub" class="sub"></p>
+        <p id="error" class="error" role="alert" hidden><span id="error-text"></span> <button id="retry" class="btn" type="button">Thử lại</button></p>
+      </div>
+      <ol id="moves" class="moves" aria-label="Danh sách nước đi"></ol>
+      <div class="nav">
+        <button id="first" class="btn flat" type="button" aria-label="Về đầu ván" title="Về đầu ván (Home)"><svg aria-hidden="true"><use href="#i-first"/></svg></button>
+        <button id="prev" class="btn flat" type="button" aria-label="Nước trước" title="Nước trước (←)"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <button id="next" class="btn flat" type="button" aria-label="Nước sau" title="Nước sau (→)"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+        <button id="last" class="btn flat" type="button" aria-label="Về nước hiện tại" title="Về nước hiện tại (End)"><svg aria-hidden="true"><use href="#i-last"/></svg></button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="hint" class="btn" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-hint"/></svg>Gợi ý</button>
+      <button id="undo" class="btn" type="button" title="Đi lại (Ctrl+Z)"><svg aria-hidden="true"><use href="#i-undo"/></svg>Đi lại</button>
+      <button id="flip" class="btn" type="button" title="Lật bàn cờ (F)"><svg aria-hidden="true"><use href="#i-flip"/></svg>Lật bàn</button>
+    </div>
+    <button id="new" class="btn primary big" type="button"><svg aria-hidden="true"><use href="#i-new"/></svg>Ván mới</button>
+    <p id="announce" class="sr-only" aria-live="polite"></p>
+  </aside>
+</main>
+
+<nav class="bottom-bar" aria-label="Thao tác nhanh">
+  <button id="m-new" class="btn tab" type="button"><svg aria-hidden="true"><use href="#i-new"/></svg>Ván mới</button>
+  <button id="m-undo" class="btn tab" type="button"><svg aria-hidden="true"><use href="#i-undo"/></svg>Đi lại</button>
+  <button id="m-hint" class="btn tab" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-hint"/></svg>Gợi ý</button>
+  <button id="m-prev" class="btn tab" type="button"><svg aria-hidden="true"><use href="#i-prev"/></svg>Trước</button>
+  <button id="m-next" class="btn tab" type="button"><svg aria-hidden="true"><use href="#i-next"/></svg>Sau</button>
+</nav>
+
+<dialog id="setup" class="setup" aria-labelledby="setup-title">
+  <div class="setup-head">
+    <div><h2 id="setup-title">Ván mới</h2><p>Chọn độ khó và màu quân của bạn</p></div>
+    <button id="setup-close" class="btn icon flat" type="button" aria-label="Đóng"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <fieldset><legend class="label">Độ khó</legend><div id="levels" class="levels"></div></fieldset>
+  <fieldset><legend class="label">Bạn cầm quân</legend>
+    <div id="colors" class="colors">
+      <button type="button" class="opt" data-color="white" aria-pressed="true"><span aria-hidden="true" class="swatch white"></span>Trắng</button>
+      <button type="button" class="opt" data-color="random" aria-pressed="false"><span aria-hidden="true" class="swatch random"></span>Ngẫu nhiên</button>
+      <button type="button" class="opt" data-color="black" aria-pressed="false"><span aria-hidden="true" class="swatch black"></span>Đen</button>
+    </div>
+  </fieldset>
+  <button id="start" class="btn primary big" type="button"></button>
+</dialog>
+
+<dialog id="end" aria-labelledby="end-title">
+  <div class="band">
+    <span id="end-icon" class="end-icon cg-wrap" aria-hidden="true"></span>
+    <h2 id="end-title"></h2>
+    <p id="end-reason"></p>
+  </div>
+  <div class="end-body">
+    <div class="stats">
+      <div><b id="stat-moves"></b><span>nước đi</span></div>
+      <div><b id="stat-level"></b><span>độ khó</span></div>
+      <div><b id="stat-undos"></b><span>lần đi lại</span></div>
+    </div>
+    <button id="end-new" class="btn primary" type="button"></button>
+    <div class="end-row">
+      <button id="end-swap" class="btn" type="button">Đổi màu</button>
+      <button id="end-undo" class="btn" type="button">Đi lại</button>
+      <button id="end-close" class="btn" type="button">Xem lại ván</button>
+    </div>
+  </div>
+</dialog>
+</body>
+</html>

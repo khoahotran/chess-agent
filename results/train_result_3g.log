@@ -1,0 +1,55 @@
+games 200000  positions 192416
+games 400000  positions 390088
+games 600000  positions 585256
+games 800000  positions 786152
+games 1000000  positions 984136
+games 1200000  positions 1183568
+games 1400000  positions 1377960
+games 1600000  positions 1572360
+games 1800000  positions 1762912
+games 2000000  positions 1957400
+games 2200000  positions 2154424
+games 2400000  positions 2388200
+games 2600000  positions 2614904
+games 2800000  positions 2808176
+games 3000000  positions 3004312
+games 3200000  positions 3193408
+games 3400000  positions 3383952
+games 3600000  positions 3574864
+games 3800000  positions 3772816
+games 4000000  positions 3970064
+games 4200000  positions 4167504
+games 4400000  positions 4364200
+games 4600000  positions 4557984
+games 4800000  positions 4753384
+games 5000000  positions 4950568
+games 5200000  positions 5152776
+games 5400000  positions 5354456
+games 5600000  positions 5555288
+games 5800000  positions 5750336
+games 6000000  positions 5941760
+games 6200000  positions 6130192
+games 6400000  positions 6322360
+games 6600000  positions 6523144
+games 6800000  positions 6724512
+games 7000000  positions 6928096
+games 7200000  positions 7136912
+games 7400000  positions 7340728
+games 7600000  positions 7537456
+games 7800000  positions 7732608
+games 8000000  positions 7933256
+games 8200000  positions 8132136
+games 8400000  positions 8334584
+games 8600000  positions 8535160
+games 8800000  positions 8733880
+games 9000000  positions 8930840
+stopping at game 9157759: incomplete frame (truncated download?)
+parsed 9157759 games -> 9087976 positions in 123.8s
+train 8632944  val 455032  baseline predict-0 val mse 0.9329
+epoch 1  train loss 0.7876  val mse 0.7754  (baseline predict-0: 0.9329)  107.0s
+  saved models/weights-20261103-result-3g.bin
+epoch 2  train loss 0.7592  val mse 0.7647  (baseline predict-0: 0.9329)  103.8s
+  saved models/weights-20261103-result-3g.bin
+epoch 3  train loss 0.7477  val mse 0.7649  (baseline predict-0: 0.9329)  103.9s
+best val mse 0.7647  total 438.8s
+wall 7:02.04  maxrss 708960kB

@@ -1,0 +1,29 @@
+# Search A/B (2026-11-04). Baseline = engine/target/uci-baseline (search before this work), same weights models/weights.bin.
+# All runs while a training job (engine/target/release/train) used the 8 cores, so both engines got roughly
+# half the usual CPU; level 6 (2 s/move) games were therefore shallower than on an idle machine.
+#
+# Bench: cargo run --release --example bench 7 (20 positions, fixed depth 7, nodes are deterministic; times too noisy under load)
+#   baseline                                   7,114,393 nodes
+#   + PVS (root + interior)                    7,067,472  (-0.7%)   kept (needed for the PV/non-PV split below)
+#   + history heuristic (gravity, malus)       6,731,498  (-4.8%)   kept
+#   + LMR log(depth)*log(i)/2, -1 on PV        5,584,109  (-17%)    kept
+#   + reverse futility (d<=3, 0.07/ply)        1,809,677  (-68%)    kept
+#   + futility (d<=2, 0.1/ply)                 1,100,859  (-39%)    kept
+#   + aspiration windows 0.015/0.03/0.06       1.20M/1.17M/1.12M (worse)  reverted
+#   + null move R = 2 + depth/4                  868,626  (-21%; depth 8 -20%)  kept
+#   + late move pruning (i >= 4 + 2d^2, d<=3)    629,446  (-27%; depth 8 -27%)  kept
+#   TT replacement scheme: not tried (1M entries is not saturated at these node counts)
+#
+# Matches (python/evaluate.py match --bin-a NEW --bin-b engine/target/uci-baseline, random 4-ply openings, colours alternate)
+cand1 (all kept techniques, pruning at every depth) vs baseline  level 5:  22.5/40
+cand1 vs baseline                                               level 6:  69.0/100  (+139 Elo, 95% ~[+63, +230] if no draws assumed)
+cand1 vs baseline                                               level 5:  47.0/100 (W-D-L 40-14-46)  (-21 Elo, 95% ~[-87, +44])
+cand1 vs baseline                                               level 4:  34.5/100 (W-D-L 28-13-59)  (-111 Elo, 95% ~[-184, -47])
+-> forward pruning (RFP/futility/LMP) only when max depth >= SELECTIVE_DEPTH:
+sel5 (pruning for max depth >= 5) vs baseline                   level 4:  50.0/100 (W-D-L 42-16-42)  (+0 Elo, 95% ~[-64, +64])
+sel6 (pruning for max depth >= 6) vs baseline                   level 5:  56.0/100 (W-D-L 47-18-35)  (+42 Elo, 95% ~[-21, +107])
+final = sel6 (engine/target/uci-final)
+final vs baseline                                               level 6:  76.5/100 (W-D-L 72-9-19)  (+205 Elo, 95% ~[+136, +294])
+# level 6 search is identical in cand1 and final; pooled 145.5/200 = 72.8% -> ~+170 Elo (rough 95% ~[+115, +235])
+# level 4 final: forward pruning off at depth <= 5, so level 4 search equals cand1/sel5 above (50/100 vs baseline)
+# evaluate.py random --level 6: 10/10 wins; cargo test --release -- --include-ignored: all pass
